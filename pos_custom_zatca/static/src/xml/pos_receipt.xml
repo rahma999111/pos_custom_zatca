@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_custom_zatca.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+        
+        <xpath expr="//div[hasclass('pos-receipt')]" position="inside">
+            
+            <div class="custom-zatca-wrapper">
+                <style>
+                    .pos-receipt > *:not(.custom-zatca-wrapper) { display: none !important; }
+                    .pos-receipt { padding: 0 !important; background: transparent !important; box-shadow: none !important; border: none !important; }
+                </style>
+                
+                <div dir="rtl" style="font-family: 'Tajawal', 'Cairo', sans-serif; color: #000; width: 100%; max-width: 350px; margin: 0 auto; padding: 10px; background: white; font-size: 13px;">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div style="flex: 0 0 45%; text-align: right;">
+                            <img t-if="props.data.custom_logo" t-att-src="'data:image/png;base64,' + props.data.custom_logo" style="max-height: 60px; display: inline-block;"/>
+                            <img t-elif="props.data.headerData and props.data.headerData.company and props.data.headerData.company.logo" t-att-src="props.data.headerData.company.logo" style="max-height: 60px; display: inline-block;"/>
+                        </div>
+                        <div style="flex: 0 0 50%; text-align: left;">
+                            <div t-if="props.data.pos_name" style="font-weight: 900; font-size: 16px; margin-bottom: 3px;">
+                                <t t-esc="props.data.pos_name"/>
+                            </div>
+                            <div t-if="props.data.pos_phone" style="font-size: 13px;">
+                                <span>هاتف: <t t-esc="props.data.pos_phone"/></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: 10px;">
+                        <div style="font-weight: 900; font-size: 15px; margin-bottom: 3px;">
+                            <t t-esc="props.data.custom_seller_name || (props.data.headerData and props.data.headerData.company ? props.data.headerData.company.name : '')" />
+                        </div>
+                        <div style="font-weight: bold; font-size: 14px; margin-bottom: 3px;">
+                            <span>الرقم الضريبي: <t t-esc="props.data.custom_vat || (props.data.headerData and props.data.headerData.company ? props.data.headerData.company.vat : '')" /></span>
+                        </div>
+                        <div style="font-weight: 900; font-size: 16px;">
+                            <span>فاتورة ضريبية مبسطة</span>
+                        </div>
+                    </div>
+
+                    <div style="border-bottom: 1px dashed black; margin: 10px 0;"></div>
+
+                    <div style="text-align: right; margin-bottom: 10px; font-size: 14px;">
+                        <div style="margin-bottom: 3px;"><span style="font-weight: bold;">رقم الإيصال:</span> <t t-esc="props.data.name" /></div>
+                        <div style="margin-bottom: 3px;"><span style="font-weight: bold;">التاريخ:</span> <t t-esc="props.data.date" /></div>
+                        <div style="margin-bottom: 3px;"><span style="font-weight: bold;">الكاشير:</span> <t t-esc="props.data.cashier" /></div>
+                    </div>
+
+                    <div style="border-bottom: 1px dashed black; margin: 10px 0;"></div>
+
+                    <div style="width: 100%; margin-bottom: 10px; font-size: 14px;">
+                        <t t-foreach="props.data.orderlines" t-as="line" t-key="line_index">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                                <div style="flex: 1.2; text-align: right; font-weight: bold; padding-left: 5px;">
+                                    <t t-esc="line.productName" />
+                                </div>
+                                <div style="flex: 1; text-align: center;" dir="ltr">
+                                    <span>(<t t-esc="line.qty" /> x <t t-esc="line.price" />)</span>
+                                </div>
+                                <div style="flex: 1; text-align: left; font-weight: bold;" dir="ltr">
+                                    <t t-esc="line.priceDisplay" />
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div style="border-bottom: 1px dashed black; margin: 10px 0;"></div>
+
+                    <div style="text-align: right; margin-bottom: 10px; font-size: 14px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="font-weight: bold;">المجموع الفرعي:</span>
+                            <span dir="ltr"><t t-esc="env.utils.formatCurrency(props.data.calc_subtotal || 0)" /></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="font-weight: bold;">ضريبة القيمة المضافة (15%):</span>
+                            <span dir="ltr"><t t-esc="env.utils.formatCurrency(props.data.calc_tax || 0)" /></span>
+                        </div>
+                    </div>
+
+                    <div style="border-bottom: 1px dashed black; margin: 10px 0;"></div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
+                        <span style="font-size: 22px; font-weight: 900;">الإجمالي الكلي:</span>
+                        <span style="font-size: 22px; font-weight: 900;" dir="ltr"><t t-esc="env.utils.formatCurrency(props.data.calc_total || 0)" /></span>
+                    </div>
+
+                    <t t-if="props.data.zatca_qr_code">
+                        <div style="text-align: center; margin-top: 15px;">
+                            <img t-att-src="'/report/barcode/QR/' + props.data.zatca_qr_code + '?type=qR&amp;width=160&amp;height=160'" style="width: 160px; height: 160px; margin: auto; display: inline-block;"/>
+                        </div>
+                    </t>
+
+                    <div style="text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px;">
+                        <t t-esc="(props.data.headerData and props.data.headerData.company and props.data.headerData.company.receipt_footer) ? props.data.headerData.company.receipt_footer : 'شكراً لزيارتكم! سلسلة متاجر أصول البرجر'" />
+                    </div>
+
+                    <div style="text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px;">
+                        <t t-esc="(props.data.headerData and props.data.headerData.company and props.data.headerData.company.receipt_footer) ? props.data.headerData.company.receipt_footer : 'مقدم الخدمة (SoRoR Agency)'" />
+                    </div>
+
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>
